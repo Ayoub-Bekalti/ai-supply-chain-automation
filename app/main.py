@@ -38,6 +38,29 @@ class Sale(BaseModel):
     day:date
     qty:int=Field(ge=0,le=1_000_000)
 
+class Supplier(BaseModel):
+    id:str=Field(min_length=1,max_length=64)
+    name:str=Field(min_length=1,max_length=160)
+    lead_days:int=Field(gt=0,le=365)
+class StockSnapshot(BaseModel):
+    sku:str=Field(min_length=1,max_length=64)
+    name:str=Field(min_length=1,max_length=160)
+    supplier_id:str=Field(min_length=1,max_length=64)
+    on_hand:int=Field(ge=0,le=100_000_000)
+
+@app.post("/v1/suppliers",dependencies=secure)
+def supplier(s:Supplier):
+    with transaction() as db:
+        execute(db,"INSERT INTO suppliers(id,name,lead_days) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,lead_days=excluded.lead_days",(s.id,s.name,s.lead_days))
+    return s.model_dump()
+
+@app.post("/v1/inventory",dependencies=secure)
+def stock(s:StockSnapshot):
+    with transaction() as db:
+        if not rows(db,"SELECT id FROM suppliers WHERE id=?",(s.supplier_id,)): raise HTTPException(404,"Unknown supplier")
+        execute(db,"INSERT INTO inventory(sku,name,supplier_id,on_hand) VALUES(?,?,?,?) ON CONFLICT(sku) DO UPDATE SET name=excluded.name,supplier_id=excluded.supplier_id,on_hand=excluded.on_hand",(s.sku,s.name,s.supplier_id,s.on_hand))
+    return s.model_dump()
+
 def metrics():
     asof=today()
     with transaction() as db:

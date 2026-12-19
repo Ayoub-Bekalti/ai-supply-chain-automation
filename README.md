@@ -40,7 +40,7 @@ Prerequisites: Docker Engine and Compose v2, about 2 GB RAM without LLM. n8n use
 2. Start: `docker compose up -d --build --wait`.
 3. Demo only: `docker compose exec api python -m app.seed`.
 4. Visit http://localhost:5678 and create the local n8n owner account. Import workflows with `sh scripts/import-workflows.sh` (or use Import from File in editor). Restart n8n if the CLI imports are not yet visible.
-5. For the three webhook workflows, create an n8n HTTP Header Auth credential named **Supply Inbound Header** containing name `X-Webhook-Key` and your own random value. Select it on each webhook node. Do not share that secret. Observe imported workflows in editor, and publish/activate only after testing.
+5. For the five webhook workflows, create an n8n HTTP Header Auth credential named **Supply Inbound Header** containing name `X-Webhook-Key` and your own random value. Select it on each webhook node. Do not share that secret. Observe imported workflows in editor, and publish/activate only after testing.
 6. Run inventory scan and report manually, then enable schedules. Visit http://localhost:8000 for dashboard and /docs for interactive API reference.
 
 ```sh

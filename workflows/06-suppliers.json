@@ -1,0 +1,81 @@
+{
+  "name": "Supply \u2022 Supplier Master",
+  "nodes": [
+    {
+      "id": "1cfefd41-67b1-5f9b-a197-80f43336dfef",
+      "name": "Authenticated webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "supply-suppliers",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "fb1547f1-ba7a-5e5d-af78-a8f4c8e73cb1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SupplyInboundHeader",
+          "name": "Supply Inbound Header"
+        }
+      }
+    },
+    {
+      "id": "bcc7fa90-4bd5-527f-982e-2de06ff75eb0",
+      "name": "Validate and persist",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/v1/suppliers",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.INTERNAL_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 110000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Authenticated webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and persist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": [],
+  "versionId": "9b5b8ce5-98b9-5a09-9e4d-6077c7aad2d3"
+}

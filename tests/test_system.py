@@ -46,6 +46,14 @@ class SystemTests(unittest.TestCase):
         for _ in range(2): self.assertEqual(self.client.post("/v1/receipts",json={"id":p["id"],"received":str(date.today())},headers=self.headers).status_code,200)
         after=next(i for i in self.client.get("/v1/metrics",headers=self.headers).json()["inventory"] if i["sku"]==p["sku"])["on_hand"]
         self.assertEqual(after-initial,10)
+    def test_master_data_snapshots(self):
+        for _ in range(2):
+            self.assertEqual(self.client.post("/v1/suppliers",json={"id":"TEST-S","name":"Synthetic supplier","lead_days":3},headers=self.headers).status_code,200)
+            self.assertEqual(self.client.post("/v1/inventory",json={"sku":"TEST-SKU","name":"Synthetic item","supplier_id":"TEST-S","on_hand":8},headers=self.headers).status_code,200)
+        result=self.client.get("/v1/metrics",headers=self.headers).json()
+        item=next(i for i in result["inventory"] if i["sku"]=="TEST-SKU")
+        self.assertEqual(item["on_hand"],8)
+        self.assertEqual(item["status"],"insufficient_history")
     def test_validations(self):
         self.assertEqual(self.client.post("/v1/orders",json={"id":"X","sku":"NO-SKU","qty":1,"due":str(date.today())},headers=self.headers).status_code,404)
         self.assertEqual(self.client.post("/v1/sales",json={"sku":"BEAR-01","day":str(date.today()+timedelta(days=1)),"qty":7},headers=self.headers).status_code,422)
