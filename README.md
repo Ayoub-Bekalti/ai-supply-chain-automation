@@ -88,3 +88,9 @@ Open the imported workflows in the n8n editor and use your browser screenshot fe
 [Architecture and workflow diagrams](docs/architecture.md) · [API](docs/api.md) · [Security](docs/security.md) · [Troubleshooting](docs/troubleshooting.md)
 
 For interviews, demonstrate a low-stock detection, duplicate PO replay, receipt transaction and refreshed dashboard. Discuss explicit limitations: forecast assumptions, missing observations, SMTP reconciliation, trusted workflow authors and ERP boundaries.
+
+### Workflow visualization
+
+![Workflow topology rendered directly from the importable workflow JSON](docs/workflow-topology.png)
+
+This screenshot is from a documentation viewer generated from actual node positions and connections, not the n8n editor. Reproduce it with `python scripts/capture_workflows.py` after installing Playwright and Chromium.
