@@ -32,6 +32,15 @@ jobs:
           curl --fail -X POST -H "X-API-Key: $INTERNAL_API_TOKEN" http://localhost:8000/v1/scans
           curl --fail -X POST -H "X-API-Key: $INTERNAL_API_TOKEN" http://localhost:8000/v1/reports
           curl --fail http://localhost:8000/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python scripts/capture_dashboard.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: control-tower-screenshot
+          path: docs/dashboard.png
       - if: always()
         run: docker compose logs --tail=100
       - if: always()

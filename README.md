@@ -6,7 +6,7 @@
 
 A self-hosted portfolio reference architecture by Ayoub Bekalti, combining process engineering, forecasting, QA and workflow automation. Designed for a realistic small-company inventory control tower, with synthetic fixtures and a human-operated procurement boundary.
 
-![Local dashboard running against synthetic fixture data](docs/dashboard.png)
+**Dashboard preview:** launch the seeded demo at http://localhost:8000. See the architecture and workflow diagrams below.
 
 ## Features
 
@@ -78,6 +78,10 @@ SQLite is intentionally used only for the lightweight demo and isolated tests. P
 - CI tests Python and regenerates workflow exports; Docker smoke job builds services, imports workflows and exercises API against PostgreSQL.
 - The build environment had no Docker executable; actual Docker/n8n runtime, PostgreSQL, Ollama model inference and SMTP delivery are not represented as locally verified. See CI results after publication.
 - No live supplier order is sent or committed by the agent. This system records internal PO and receipt events; ERP/supplier integration would require a separately authorized adapter.
+
+## Capturing real workflow screenshots
+
+Open the imported workflows in the n8n editor and use your browser screenshot feature. The [workflow diagrams](docs/architecture.md) are architecture illustrations, not claimed editor screenshots. The local browser binary was unavailable during the build; the dashboard capture script is included. Install Playwright (`pip install playwright && playwright install chromium`), run the demo and use `python scripts/capture_dashboard.py` to produce the real screenshot. CI also captures the dashboard as an artifact.
 
 ## Technical documentation
 
