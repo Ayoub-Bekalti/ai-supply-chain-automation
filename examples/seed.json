@@ -1,0 +1,6 @@
+{
+  "suppliers":[{"id":"S-100","name":"North Components","lead_days":7},{"id":"S-200","name":"Rhein Industrial","lead_days":4}],
+  "inventory":[{"sku":"BEAR-01","name":"Precision bearing","supplier_id":"S-100","on_hand":22},{"sku":"SENS-04","name":"Proximity sensor","supplier_id":"S-200","on_hand":140},{"sku":"GLAS-08","name":"Protective panel","supplier_id":"S-100","on_hand":14}],
+  "daily_demand":{"BEAR-01":[8,10,9,13,11,8,7],"SENS-04":[3,4,5,4,2,3,4],"GLAS-08":[5,8,6,7,10,5,6]},
+  "orders":[{"id":"DEMO-100","sku":"BEAR-01","qty":100,"due_offset":-8,"received_offset":-7,"status":"received"},{"id":"DEMO-101","sku":"SENS-04","qty":80,"due_offset":-5,"received_offset":-6,"status":"received"},{"id":"DEMO-102","sku":"GLAS-08","qty":50,"due_offset":-3,"received_offset":null,"status":"open"}]
+}
