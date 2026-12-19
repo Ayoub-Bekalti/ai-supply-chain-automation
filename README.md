@@ -37,9 +37,9 @@ flowchart LR
 Prerequisites: Docker Engine and Compose v2, about 2 GB RAM without LLM. n8n uses its own fair-code license; project source is MIT. Sample data is synthetic.
 
 1. Copy `.env.example` to `.env`. Replace password, token and encryption key with distinct long random values (`openssl rand -hex 32`).
-2. Start: `docker compose up -d --build --wait`.
+2. Start database and API: `docker compose up -d --build --wait db api`.
 3. Demo only: `docker compose exec api python -m app.seed`.
-4. Visit http://localhost:5678 and create the local n8n owner account. Import workflows with `sh scripts/import-workflows.sh` (or use Import from File in editor). Restart n8n if the CLI imports are not yet visible.
+4. Run `sh scripts/import-workflows.sh` once. The helper uses offline CLI import against the shared database, then starts n8n and waits for readiness; it deliberately stops any existing n8n server. Visit http://localhost:5678 and create the local owner account. Alternatively, start n8n separately with `docker compose up -d --wait n8n`, then import JSON through the editor instead (do not use both methods).
 5. For the five webhook workflows, create an n8n HTTP Header Auth credential named **Supply Inbound Header** containing name `X-Webhook-Key` and your own random value. Select it on each webhook node. Do not share that secret. Observe imported workflows in editor, and publish/activate only after testing.
 6. Run inventory scan and report manually, then enable schedules. Visit http://localhost:8000 for dashboard and /docs for interactive API reference.
 
@@ -75,7 +75,7 @@ SQLite is intentionally used only for the lightweight demo and isolated tests. P
 ## Verification and release
 
 - Local API integration and unit tests exercise authorization, forecasts, idempotency, input validation, report fallback, outbox deduplication and workflow graph references.
-- CI tests Python and regenerates workflow exports; Docker smoke job builds services, imports workflows and exercises API against PostgreSQL.
+- CI tests Python and regenerates workflow exports; Docker smoke job builds services, imports and executes a workflow via an offline n8n CLI, starts the server only after the CLI exits and exercises API against PostgreSQL.
 - The build environment had no Docker executable; actual Docker/n8n 3.6.8 runtime, PostgreSQL, Ollama model inference and SMTP delivery are not represented as locally verified. See CI results after publication.
 - No live supplier order is sent or committed by the agent. This system records internal PO and receipt events; ERP/supplier integration would require a separately authorized adapter.
 

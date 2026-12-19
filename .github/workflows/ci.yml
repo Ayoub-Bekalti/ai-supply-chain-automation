@@ -24,13 +24,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose config --quiet
-      - run: docker compose up -d --build --wait
+      - run: docker compose up -d --build --wait db api
       - run: docker compose exec -T api python -m app.seed
-      - run: docker compose exec -T n8n n8n import:workflow --separate --input=/workflows
-      - run: |
-          docker compose exec -T n8n n8n export:workflow --all --output=/tmp/exported.json
-          WORKFLOW_ID=$(docker compose exec -T n8n node -p 'require("/tmp/exported.json").find(w => w.name === "Supply • Inventory Scan & Exceptions").id')
-          docker compose exec -T n8n n8n execute --id="$WORKFLOW_ID"
+      - name: Import workflows before starting the n8n server
+        run: docker compose run --rm --no-deps --entrypoint n8n n8n import:workflow --separate --input=/workflows
+      - name: Execute native inventory workflow offline
+        run: |
+          docker compose run --rm --no-deps --entrypoint sh n8n -ec '
+            n8n export:workflow --all --output=/tmp/exported.json
+            WORKFLOW_ID=$(node -p "require("/tmp/exported.json").find(w => w.name === "Supply • Inventory Scan & Exceptions").id")
+            test -n "$WORKFLOW_ID"
+            n8n execute --id="$WORKFLOW_ID"
+          '
+      - name: Start n8n only after CLI exits
+        run: docker compose up -d --wait --wait-timeout 240 n8n
       - run: |
           curl --fail http://localhost:8000/health
           curl --fail -X POST -H "X-API-Key: $INTERNAL_API_TOKEN" http://localhost:8000/v1/scans
