@@ -7,3 +7,5 @@
 - Demo dashboards were captured against live synthetic-data service instances; the JSON-generated workflow topology is a documentation rendering, not evidence of live integration execution.
 
 - Captured the actual imported workflow in the local n8n 2.49.9 editor (`n8n-editor.png`).
+
+- Native n8n 2.49.9 execution of the inventory scan workflow completed successfully. A test-only copy changed the Compose API hostname to localhost; it generated exceptions and exercised the notification outbox in demo mode, confirmed by the live KPI API.
