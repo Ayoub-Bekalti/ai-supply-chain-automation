@@ -27,7 +27,10 @@ jobs:
       - run: docker compose up -d --build --wait
       - run: docker compose exec -T api python -m app.seed
       - run: docker compose exec -T n8n n8n import:workflow --separate --input=/workflows
-      - run: docker compose exec -T n8n n8n execute --file=/workflows/01-inventory-scan.json
+      - run: |
+          docker compose exec -T n8n n8n export:workflow --all --output=/tmp/exported.json
+          WORKFLOW_ID=$(docker compose exec -T n8n node -p 'require("/tmp/exported.json").find(w => w.name === "Supply • Inventory Scan & Exceptions").id')
+          docker compose exec -T n8n n8n execute --id="$WORKFLOW_ID"
       - run: |
           curl --fail http://localhost:8000/health
           curl --fail -X POST -H "X-API-Key: $INTERNAL_API_TOKEN" http://localhost:8000/v1/scans

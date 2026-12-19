@@ -76,12 +76,12 @@ SQLite is intentionally used only for the lightweight demo and isolated tests. P
 
 - Local API integration and unit tests exercise authorization, forecasts, idempotency, input validation, report fallback, outbox deduplication and workflow graph references.
 - CI tests Python and regenerates workflow exports; Docker smoke job builds services, imports workflows and exercises API against PostgreSQL.
-- The build environment had no Docker executable; actual Docker/n8n runtime, PostgreSQL, Ollama model inference and SMTP delivery are not represented as locally verified. See CI results after publication.
+- The build environment had no Docker executable; actual Docker/n8n 3.6.8 runtime, PostgreSQL, Ollama model inference and SMTP delivery are not represented as locally verified. See CI results after publication.
 - No live supplier order is sent or committed by the agent. This system records internal PO and receipt events; ERP/supplier integration would require a separately authorized adapter.
 
 ## Capturing real workflow screenshots
 
-Open the imported workflows in the n8n editor and use your browser screenshot feature. The [workflow diagrams](docs/architecture.md) are architecture illustrations, not claimed editor screenshots. The dashboard screenshot above was captured from the actual running SQLite-backed demo. The workflow editor itself was not available at build time; a dashboard capture script is included. Install Playwright (`pip install playwright && playwright install chromium`), run the demo and use `python scripts/capture_dashboard.py` to produce the real screenshot. CI also captures the dashboard as an artifact.
+Open the imported workflows in the n8n editor and use your browser screenshot feature. The [workflow diagrams](docs/architecture.md) are architecture illustrations, not claimed editor screenshots. The dashboard screenshot above was captured from the actual running SQLite-backed demo. The imported workflow is also shown in a native n8n 2.49.9 editor capture below; a dashboard capture script is included. Install Playwright (`pip install playwright && playwright install chromium`), run the demo and use `python scripts/capture_dashboard.py` to produce the real screenshot. CI also captures the dashboard as an artifact.
 
 ## Technical documentation
 
