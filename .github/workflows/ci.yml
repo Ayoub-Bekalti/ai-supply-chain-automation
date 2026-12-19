@@ -32,7 +32,7 @@ jobs:
         run: |
           docker compose run --rm --no-deps --entrypoint sh n8n -ec '
             n8n export:workflow --all --output=/tmp/exported.json
-            WORKFLOW_ID=$(node -p "require("/tmp/exported.json").find(w => w.name === "Supply • Inventory Scan & Exceptions").id")
+            WORKFLOW_ID=$(node -p "require(process.argv[1]).find(w => w.name === process.argv[2]).id" /tmp/exported.json "Supply • Inventory Scan & Exceptions")
             test -n "$WORKFLOW_ID"
             n8n execute --id="$WORKFLOW_ID"
           '
