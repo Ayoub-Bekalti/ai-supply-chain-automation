@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit-and-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python scripts/generate_workflows.py && git diff --exit-code
+  compose-smoke:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-database-password-123456
+      N8N_ENCRYPTION_KEY: ci-encryption-key-for-ephemeral-run
+      INTERNAL_API_TOKEN: ci-token-for-ephemeral-run-only
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up -d --build --wait
+      - run: docker compose exec -T api python -m app.seed
+      - run: docker compose exec -T n8n n8n import:workflow --separate --input=/workflows
+      - run: |
+          curl --fail http://localhost:8000/health
+          curl --fail -X POST -H "X-API-Key: $INTERNAL_API_TOKEN" http://localhost:8000/v1/scans
+          curl --fail -X POST -H "X-API-Key: $INTERNAL_API_TOKEN" http://localhost:8000/v1/reports
+          curl --fail http://localhost:8000/
+      - if: always()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down -v
